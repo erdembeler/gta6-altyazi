@@ -102,6 +102,9 @@ class CeviriCfg:
     benzerlik: int = 92           # OCR küçük hata yapsa da önbellekten bulmak için (0-100)
     sozluk: dict[str, str] = field(default_factory=dict)  # zorunlu terimler: "Vice City": "Vice City"
     ekran_yazilari: bool = True     # telefon, harita görev kartı ve telefona gelen mesajlar kendiliğinden çevrilsin (Nino)
+    # Yalnız diyalog altyazısı çevrilsin: ekran yazıları (WASTED, menü, duraklatma, harita, telefon), yardım kutusu ve
+    # bildirimler İngilizce kalır. Tam ekran çeviri kısayolu yine çalışır (kullanıcı kendisi ister).
+    sadece_altyazi: bool = False
     # Telefondaki mesajların Türkçesi: ust (her balonun tam üstünde, balonun renginde; telefon Türkçe görünür) | yan
     # (telefonun yanında ayrı panelde)
     telefon_yeri: str = "yan"

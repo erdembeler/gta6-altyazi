@@ -450,6 +450,31 @@ def test_speaker_mark_at_start_is_not_text():
     assert clean_ocr("Ill take it.") == "Ill take it."
 
 
+def test_subtitles_only_mode(tmp_path):
+    """Yalnız altyazı: diyalog alanı okunur; yardım, bildirim, telefon alanları ve ekran yazıları (WASTED, menü) okunmaz."""
+    import yaml
+
+    from altyazi import paths
+    from altyazi.config import _build
+    zones = _build(Config, yaml.safe_load(paths.default_config().read_text(encoding="utf-8")), "config").bolgeler
+    assert {z.ad for z in zones} >= {"altyazi", "yardim", "bildirim", "telefon"}
+    zones.append(BolgeCfg(ad="ozel", tur="altyazi", aktif=False))      # kapalı alan yine okunmaz
+
+    class Eng:
+        def translate_now(self, *a, **k):
+            return None
+
+        def lookup(self, *a, **k):
+            return None
+
+    normal = Pipeline(Config(bolgeler=zones), Sink(), FakeRec("x"), Eng())
+    assert [z.ad for z, _ in normal.zones] == ["altyazi", "yardim", "bildirim", "telefon"]
+    assert normal.scene is not None
+    only = Pipeline(Config(bolgeler=zones, ceviri=CeviriCfg(sadece_altyazi=True)), Sink(), FakeRec("x"), Eng())
+    assert [z.ad for z, _ in only.zones] == ["altyazi"]
+    assert only.scene is None
+
+
 def test_second_speaker_reply_gets_its_own_block():
     from altyazi.pipeline import blocks_of
     rows = [("JASON: You ready?", (0, 0, 100, 20)), ("- Yeah, let's go.", (0, 22, 100, 42))]

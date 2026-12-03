@@ -377,6 +377,18 @@ def _reread(newer: str, older: str) -> bool:
         return False
 
 
+def is_subtitle_zone(z: BolgeCfg) -> bool:
+    """Diyalog altyazısı okunan bölge mi ("Yalnız altyazı" modunda yalnız bunlar okunur). Telefon alanı da altyazı
+    üslubuyla çevrilir ama diyalog değildir, sayılmaz."""
+    return z.tur == "altyazi" and z.ad != "telefon"
+
+
+def active_zones(cfg: Config) -> list[BolgeCfg]:
+    """Okunacak bölgeler: açık olanlar; "Yalnız altyazı" modunda yalnız diyalog altyazısı bölgeleri."""
+    only_subs = getattr(cfg.ceviri, "sadece_altyazi", False)
+    return [z for z in cfg.bolgeler if getattr(z, "aktif", True) and (not only_subs or is_subtitle_zone(z))]
+
+
 class Pipeline:
     def __init__(self, cfg: Config, sink: Sink, recognizer, engine: TranslationEngine, source=None,
                  frame_sink=None):
@@ -386,8 +398,7 @@ class Pipeline:
         self.engine = engine
         self.source = source
         self.frame_sink = frame_sink          # "pencere" gösterim modunda her kareyi alır
-        self.zones: list[tuple[BolgeCfg, ZoneDetector]] = [(z, ZoneDetector(z)) for z in cfg.bolgeler
-                                                           if getattr(z, "aktif", True)]
+        self.zones: list[tuple[BolgeCfg, ZoneDetector]] = [(z, ZoneDetector(z)) for z in active_zones(cfg)]
         self._last_read: dict[str, float] = {}
         self._pending: dict[str, tuple[float, str]] = {}
         self._cond = threading.Condition()
@@ -410,7 +421,8 @@ class Pipeline:
         self._fs_busy = False
         self.layout_top = None                 # öğrenilen altyazı şeridinin üstü (oyun/altyazi_yeri.py): () -> float | None
         self.scene = None                      # ekran yazıları: telefon, harita kartı, mesaj kartı (sahne/izleyici.py)
-        if getattr(cfg.ceviri, "ekran_yazilari", False) and hasattr(engine, "translate_now"):
+        if getattr(cfg.ceviri, "ekran_yazilari", False) and not getattr(cfg.ceviri, "sadece_altyazi", False) \
+                and hasattr(engine, "translate_now"):
             try:
                 self.scene = self._make_scene()
             except Exception:  # noqa: BLE001

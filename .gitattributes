@@ -2,3 +2,6 @@
 native/patches/* -text
 *.h264 binary
 *.sh text eol=lf
+# Windows komut satırı (cmd) yalnız LF'li .bat dosyasında Türkçe harflerde satırı yanlış böler ("'ı' is not recognized").
+# GitHub'dan zip indirenlerde de CRLF gelsin.
+*.bat text eol=crlf

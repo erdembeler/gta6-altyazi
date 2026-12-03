@@ -142,8 +142,11 @@ def test_demo_source_and_new_settings(tmp_path, monkeypatch):
     assert ctl.cfg.kisayol.baslat2 == "num5"
     tr = win.pages["translate"]
     tr.spk_show.setChecked(False)
+    tr.subs_only.setChecked(True)
+    assert not tr.scene_cb.isEnabled()                # yalnız altyazıda ekran yazıları seçeneği anlamsız
     tr.save()
     assert ctl.cfg.ceviri.konusan_goster is False
+    assert ctl.cfg.ceviri.sadece_altyazi is True
     look = win.pages["look"]
     look.tv_font.setValue("aksiyon")
     look.spk_color.setChecked(True)

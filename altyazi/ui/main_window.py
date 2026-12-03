@@ -1910,7 +1910,12 @@ class TranslationPage(QWidget):
                                   "kez sorulur", getattr(c, "oyun_sor", True))
         self.scene_cb = QCheckBox("Ekran yazılarını kendiliğinden çevir: telefon, harita görev kartı ve gelen mesajlar",
                                   c.ekran_yazilari)
-        for w in (self.spk_show, self.ask_game, self.scene_cb):
+        self.subs_only = QCheckBox("Yalnız altyazıyı çevir: yalnız diyaloglar Türkçe olur; WASTED gibi büyük yazılar, "
+                                   "duraklatma menüsü, ayarlar, harita, telefon, yardım kutusu ve bildirimler İngilizce "
+                                   "kalır (tam ekran çeviri kısayolu yine çalışır)", getattr(c, "sadece_altyazi", False))
+        self.subs_only.toggled.connect(lambda on: self.scene_cb.setEnabled(not on))
+        self.scene_cb.setEnabled(not self.subs_only.isChecked())
+        for w in (self.spk_show, self.ask_game, self.subs_only, self.scene_cb):
             opts.add(w)
         root.addWidget(opts)
 
@@ -2227,6 +2232,7 @@ class TranslationPage(QWidget):
         c.hizli = self.fast.currentData()
         c.argo_duzelt = self.slang.isChecked()
         c.ekran_yazilari = self.scene_cb.isChecked()
+        c.sadece_altyazi = self.subs_only.isChecked()
         c.konusan_goster = self.spk_show.isChecked()
         c.paket_kullan = self.packs_on.isChecked()
         c.oyun_metni = self.script_on.isChecked()
